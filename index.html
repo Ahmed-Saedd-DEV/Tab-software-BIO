@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tab Software</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d0f14;
+  --card:#161a23;
+  --card-hover:#1d2230;
+  --border:#ffffff12;
+  --text:#f0f2f8;
+  --sub:#8891a8;
+  --blue:#3b7bf5;
+  --radius:16px;
+}
+body{
+  background:var(--bg);
+  font-family:'Cairo',sans-serif;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:2rem 1rem;
+}
+.container{
+  width:100%;
+  max-width:420px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:1.1rem;
+}
+.logo{
+  width:96px;
+  height:96px;
+  border-radius:50%;
+  overflow:hidden;
+  border:2px solid var(--border);
+}
+.logo img{width:100%;height:100%;object-fit:cover}
+.name{
+  font-size:22px;
+  font-weight:700;
+  color:var(--text);
+  letter-spacing:-0.3px;
+  text-align:center;
+}
+.bio{
+  font-size:14px;
+  color:var(--sub);
+  text-align:center;
+  line-height:1.7;
+  max-width:300px;
+}
+.links{
+  display:flex;
+  flex-direction:row;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:12px;
+  width:100%;
+  margin-top:0.3rem;
+}
+a.btn{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:64px;
+  height:64px;
+  padding:0;
+  border-radius:var(--radius);
+  border:1px solid var(--border);
+  background:var(--card);
+  text-decoration:none;
+  transition:background .18s,transform .12s;
+  cursor:pointer;
+}
+a.btn:hover{background:var(--card-hover);transform:translateY(-1px)}
+a.btn:active{transform:scale(0.98)}
+.icon{
+  width:44px;height:44px;
+  border-radius:13px;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.icon svg{width:25px;height:25px}
+.tk{background:#000}
+.fb{background:#1877F2}
+.yt{background:#FF0000}
+.ig{background:linear-gradient(135deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888)}
+.footer{font-size:12px;color:#3d4455;margin-top:0.5rem}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="logo">
+    <img src="data:image/webp;base64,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" alt="Tab Software Logo">
+  </div>
+  <div class="name">Tab Software</div>
+  <div class="bio">TAB | Learn. Explore. Create.<br>Programming · Technology · Creative Animation</div>
+  <div class="links">
+
+    <a class="btn" href="https://www.tiktok.com/@tabsoftware?is_from_webapp=1&sender_device=pc" target="_blank">
+      <div class="icon tk">
+        <svg viewBox="0 0 24 24" fill="white"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 0 0-.79-.05A6.34 6.34 0 0 0 3.15 15.3 6.34 6.34 0 0 0 9.49 21.6a6.34 6.34 0 0 0 6.34-6.34V9.07a8.17 8.17 0 0 0 4.78 1.52V7.14a4.85 4.85 0 0 1-1.02-.45z"/></svg>
+      </div>
+    </a>
+
+    <a class="btn" href="https://www.facebook.com/profile.php?id=61596495839315&sk=followers" target="_blank">
+      <div class="icon fb">
+        <svg viewBox="0 0 24 24" fill="white"><path d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.41c0-3.025 1.792-4.697 4.533-4.697 1.312 0 2.686.235 2.686.235v2.97h-1.513c-1.491 0-1.956.93-1.956 1.886v2.27h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073z"/></svg>
+      </div>
+    </a>
+
+    <a class="btn" href="https://youtube.com/@tab-software?si=Y2gDnGou6sD8u8VT" target="_blank">
+      <div class="icon yt">
+        <svg viewBox="0 0 24 24" fill="white"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+      </div>
+    </a>
+
+    <a class="btn" href="https://www.instagram.com/tab.software?psln=MXFueWdmc3NmMHhydA==" target="_blank">
+      <div class="icon ig">
+        <svg viewBox="0 0 24 24" fill="white"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg>
+      </div>
+    </a>
+
+  </div>
+  <div class="footer">tab.software</div>
+</div>
+</body>
+</html>

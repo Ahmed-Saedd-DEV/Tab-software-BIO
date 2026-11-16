@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+
+<html dir="rtl" lang="ar"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
+<title>Tab Software</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0b0d13;
+  --card:#141822;
+  --card-hover:#1c2130;
+  --border:rgba(255,255,255,0.08);
+  --text:#f0f2f8;
+  --muted:#8891a8;
+  --gold:#f5c358;
+  --gold-glow:rgba(245,195,88,0.35);
+  --gold-dark:#c9a84c;
+  --radius:16px;
+}
+html{
+  min-height:100%;
+  background:var(--bg);
+}
+body{
+  min-height:100vh;
+  min-height:100dvh;
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Cairo',sans-serif;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-start;
+  padding:1.5rem 1rem;
+  padding-top:max(2rem,env(safe-area-inset-top));
+  padding-bottom:max(2rem,env(safe-area-inset-bottom));
+  overflow-x:hidden;
+  position:relative;
+}
+
+/* Ambient glow & realistic focused lighting */
+.ambient-glow{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  background:radial-gradient(ellipse 65% 55% at 50% 16%, rgba(245,195,88,0.18), rgba(220,135,35,0.06) 42%, transparent 70%);
+  opacity:0;
+  transition:opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index:0;
+}
+body.on .ambient-glow{
+  opacity:1;
+}
+
+/* Stage wrapper - always centered on all screen sizes */
+.stage{
+  position:relative;
+  z-index:1;
+  width:100%;
+  max-width:440px;
+  margin:0 auto;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  direction:ltr; /* Keeps SVG geometry coordinates consistent */
+}
+
+/* Lamp container */
+.lamp{
+  position:relative;
+  width:220px;
+  height:250px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  flex-shrink:0;
+  user-select:none;
+  -webkit-user-select:none;
+  touch-action:none;
+}
+.lamp svg{
+  width:220px;
+  height:250px;
+  overflow:visible;
+  display:block;
+}
+
+/* Focused light cone with soft gradient and gradual fading */
+.cone{
+  opacity:0;
+  transition:opacity 0.7s cubic-bezier(0.4, 0, 0.2, 1) 0.1s;
+  pointer-events:none;
+}
+body.on .cone{
+  opacity:1;
+}
+
+/* Lamp head tilt on state change */
+.head{
+  transform-origin:150px 100px;
+  transition:transform 0.5s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+body.on .head{
+  transform:rotate(-4deg);
+}
+
+/* Bulb and socket lighting */
+.bulb{
+  fill:#5a4a24;
+  transition:fill 0.4s ease, filter 0.4s ease;
+}
+body.on .bulb{
+  fill:#fff0ba;
+  filter:drop-shadow(0 0 8px #f5c358) drop-shadow(0 0 18px #ea9d1c);
+}
+.bulb-halo{
+  opacity:0;
+  transition:opacity 0.5s ease;
+  pointer-events:none;
+}
+body.on .bulb-halo{
+  opacity:1;
+}
+.rim-in{
+  fill:#231e11;
+  transition:fill 0.5s ease;
+}
+body.on .rim-in{
+  fill:#f8de95;
+}
+
+/* Interactive pull string group */
+.pull-group{
+  cursor:grab;
+  touch-action:none;
+}
+.pull-group:active, .pull-group.dragging{
+  cursor:grabbing;
+}
+.pull-group:focus-visible{
+  outline:none;
+}
+.pull-group:focus-visible .bead{
+  stroke:#fff;
+  stroke-width:2.5;
+}
+.pull-string{
+  stroke:var(--gold-dark);
+  stroke-width:1.6;
+  stroke-linecap:round;
+  fill:none;
+  pointer-events:none;
+}
+.bead{
+  fill:url(#beadGrad);
+  filter:drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+  transition:filter 0.2s ease, stroke 0.2s ease;
+}
+.pull-group:hover .bead, .pull-group.dragging .bead{
+  filter:drop-shadow(0 0 6px #f5c358);
+}
+
+/* Grab hit area around the bead for effortless mouse and touch control */
+.grab-target{
+  fill:transparent;
+  cursor:grab;
+}
+.pull-group.dragging .grab-target{
+  cursor:grabbing;
+}
+
+/* Clean typography instruction text beneath the lamp */
+@keyframes hintFadeIn{
+  from{
+    opacity:0;
+    transform:translateX(-50%) translateY(8px);
+  }
+  to{
+    opacity:1;
+    transform:translateX(-50%) translateY(0);
+  }
+}
+
+.hint{
+  position:absolute;
+  bottom:-42px;
+  left:50%;
+  transform:translateX(-50%);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  gap:4px;
+  white-space:nowrap;
+  direction:rtl;
+  pointer-events:none;
+  background:none;
+  border:none;
+  border-radius:0;
+  box-shadow:none;
+  padding:0;
+  transition:opacity 0.4s ease, transform 0.4s ease;
+  animation:hintFadeIn 1s cubic-bezier(0.2, 0.8, 0.25, 1) 0.3s backwards;
+}
+.hint-line-1{
+  font-family:'Cairo',sans-serif;
+  font-size:19px;
+  font-weight:700;
+  color:#f0b848;
+  line-height:1.3;
+}
+.hint-line-2{
+  font-family:'Cairo',sans-serif;
+  font-size:14px;
+  font-weight:500;
+  color:#f0f2f8;
+  line-height:1.3;
+}
+.hint-tab{
+  color:#f0b848;
+  font-weight:700;
+}
+body.on .hint{
+  opacity:0 !important;
+  transform:translateX(-50%) translateY(4px);
+  pointer-events:none !important;
+}
+
+/* Content Container - Cinematic Sequential Reveal */
+.container{
+  width:100%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:1.15rem;
+  direction:rtl;
+  margin-top:0.75rem;
+  pointer-events:none;
+  position:relative;
+  z-index:2;
+}
+
+/* Staggered sequential reveal items */
+.reveal-item{
+  opacity:0;
+  filter:blur(8px);
+  transform:translateY(16px) scale(0.97);
+  transition:
+    opacity 0.75s cubic-bezier(0.2, 0.8, 0.25, 1),
+    filter 0.75s cubic-bezier(0.2, 0.8, 0.25, 1),
+    transform 0.75s cubic-bezier(0.2, 0.8, 0.25, 1);
+}
+
+body.on .container{
+  pointer-events:auto;
+}
+
+body.on .reveal-logo{
+  opacity:1;
+  filter:blur(0);
+  transform:translateY(0) scale(1);
+  transition-delay:0.1s;
+}
+body.on .reveal-title{
+  opacity:1;
+  filter:blur(0);
+  transform:translateY(0) scale(1);
+  transition-delay:0.22s;
+}
+body.on .reveal-tagline{
+  opacity:1;
+  filter:blur(0);
+  transform:translateY(0) scale(1);
+  transition-delay:0.34s;
+}
+body.on .reveal-bio{
+  opacity:1;
+  filter:blur(0);
+  transform:translateY(0) scale(1);
+  transition-delay:0.46s;
+}
+body.on .reveal-links{
+  opacity:1;
+  filter:blur(0);
+  transform:translateY(0) scale(1);
+  transition-delay:0.58s;
+}
+body.on .reveal-footer{
+  opacity:1;
+  filter:blur(0);
+  transform:translateY(0) scale(1);
+  transition-delay:0.7s;
+}
+
+/* Hide transitions when toggling off (smoother reset without sluggish lag) */
+body:not(.on) .reveal-item{
+  transition-duration:0.35s;
+  transition-delay:0s !important;
+}
+
+/* Avatar styling */
+.avatar{
+  width:96px;
+  height:96px;
+  border-radius:50%;
+  overflow:hidden;
+  border:2px solid rgba(245,195,88,0.25);
+  background:var(--card);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:var(--gold);
+  font-size:30px;
+  font-weight:700;
+  box-shadow:0 8px 24px rgba(0,0,0,0.5), 0 0 20px rgba(245,195,88,0.1);
+  position:relative;
+}
+.avatar::after{
+  content:'';
+  position:absolute;
+  inset:0;
+  border-radius:50%;
+  border:1px solid rgba(255,255,255,0.12);
+  pointer-events:none;
+}
+.avatar img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+}
+
+/* Typography */
+.name{
+  font-size:24px;
+  font-weight:700;
+  letter-spacing:-0.2px;
+  text-align:center;
+  color:#ffffff;
+  text-shadow:0 2px 10px rgba(0,0,0,0.6);
+}
+.tagline{
+  font-size:15px;
+  font-weight:600;
+  text-align:center;
+  color:var(--gold);
+  letter-spacing:0.3px;
+}
+.bio{
+  font-size:14px;
+  color:var(--muted);
+  text-align:center;
+  line-height:1.7;
+  max-width:320px;
+}
+
+/* Social links container */
+.links{
+  display:flex;
+  flex-direction:row;
+  justify-content:center;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:14px;
+  width:100%;
+  margin-top:0.4rem;
+}
+
+/* Neon glow social media buttons */
+a.btn{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:64px;
+  height:64px;
+  border-radius:var(--radius);
+  border:1px solid var(--border);
+  background:var(--card);
+  text-decoration:none;
+  cursor:pointer;
+  position:relative;
+  overflow:hidden;
+  transition:
+    transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+    border-color 0.25s ease,
+    background 0.25s ease,
+    box-shadow 0.25s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+a.btn::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  border-radius:var(--radius);
+  opacity:0;
+  transition:opacity 0.25s ease;
+  pointer-events:none;
+}
+a.btn:hover, a.btn:focus-visible{
+  transform:translateY(-4px) scale(1.05);
+  background:var(--card-hover);
+  outline:none;
+}
+a.btn:active{
+  transform:translateY(-1px) scale(0.97);
+  transition-duration:0.1s;
+}
+
+.icon{
+  width:44px;
+  height:44px;
+  border-radius:13px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  transition:transform 0.25s ease, filter 0.25s ease;
+}
+.icon svg{
+  width:24px;
+  height:24px;
+  fill:#fff;
+  transition:transform 0.25s ease;
+}
+
+/* Platform specific colors and authentic NEON GLOW */
+/* TikTok: cyan and pink neon glow */
+.btn-tk .icon{
+  background:#050507;
+  border:1px solid rgba(255,255,255,0.12);
+}
+.btn-tk:hover, .btn-tk:focus-visible{
+  border-color:rgba(0,242,234,0.5);
+  box-shadow:
+    0 0 16px rgba(0,242,234,0.4),
+    0 0 30px rgba(255,0,79,0.3),
+    0 8px 20px rgba(0,0,0,0.6);
+}
+.btn-tk:hover .icon{
+  filter:drop-shadow(-2px 0 3px rgba(0,242,234,0.8)) drop-shadow(2px 0 3px rgba(255,0,79,0.8));
+}
+
+/* Facebook: blue neon glow */
+.btn-fb .icon{
+  background:#1877F2;
+}
+.btn-fb:hover, .btn-fb:focus-visible{
+  border-color:rgba(24,119,242,0.6);
+  box-shadow:
+    0 0 18px rgba(24,119,242,0.45),
+    0 0 32px rgba(24,119,242,0.25),
+    0 8px 20px rgba(0,0,0,0.6);
+}
+
+/* YouTube: red neon glow */
+.btn-yt .icon{
+  background:#FF0000;
+}
+.btn-yt:hover, .btn-yt:focus-visible{
+  border-color:rgba(255,0,0,0.6);
+  box-shadow:
+    0 0 18px rgba(255,0,0,0.45),
+    0 0 32px rgba(255,0,0,0.25),
+    0 8px 20px rgba(0,0,0,0.6);
+}
+
+/* Instagram: pink & purple neon glow */
+.btn-ig .icon{
+  background:linear-gradient(135deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);
+}
+.btn-ig:hover, .btn-ig:focus-visible{
+  border-color:rgba(225,48,108,0.6);
+  box-shadow:
+    0 0 18px rgba(225,48,108,0.45),
+    0 0 32px rgba(188,24,136,0.3),
+    0 8px 20px rgba(0,0,0,0.6);
+}
+
+/* Footer */
+.footer{
+  font-size:12.5px;
+  color:#4c556b;
+  margin-top:0.4rem;
+  letter-spacing:0.5px;
+  direction:ltr;
+}
+
+/* Responsive centering across all screen sizes */
+@media (max-width:375px){
+  .lamp{width:190px;height:220px}
+  .lamp svg{width:190px;height:220px}
+  .avatar{width:84px;height:84px;font-size:26px}
+  .name{font-size:21px}
+  .tagline{font-size:14px}
+  .bio{font-size:13px;padding:0 8px}
+  a.btn{width:56px;height:56px}
+  .icon{width:38px;height:38px}
+  .icon svg{width:21px;height:21px}
+}
+
+@media (min-width:600px){
+  .lamp{width:230px;height:260px}
+  .lamp svg{width:230px;height:260px}
+  .container{gap:1.3rem}
+  .name{font-size:26px}
+  .tagline{font-size:16px}
+  .bio{font-size:15px;max-width:360px}
+  a.btn{width:68px;height:68px}
+  .icon{width:46px;height:46px}
+}
+
+@media (min-height:900px){
+  body{
+    justify-content:center;
+  }
+}
+
+@media (prefers-reduced-motion:reduce){
+  .reveal-item, .cone, .head, .bulb, .ambient-glow, .head, .hint{
+    transition-duration:0.01s !important;
+    transition-delay:0s !important;
+    animation:none !important;
+  }
+  .reveal-item{
+    filter:none !important;
+    transform:none !important;
+  }
+}
+</style>
+</head>
+<body>
+<div class="ambient-glow"></div>
+<div class="stage">
+<div class="lamp">
+<svg aria-label="Desk lamp" role="img" viewbox="0 0 200 240">
+<defs>
+<!-- Focused warm golden spotlight beneath the lamp with realistic soft falloff -->
+<radialgradient cx="152" cy="108" gradientunits="userSpaceOnUse" id="bulbAura" r="28">
+<stop offset="0%" stop-color="#fff5cc" stop-opacity="0.9"></stop>
+<stop offset="35%" stop-color="#f5c358" stop-opacity="0.45"></stop>
+<stop offset="100%" stop-color="#ea9d1c" stop-opacity="0"></stop>
+</radialgradient>
+<lineargradient id="spotCone" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#ffe8a3" stop-opacity="0.55"></stop>
+<stop offset="25%" stop-color="#f5c358" stop-opacity="0.32"></stop>
+<stop offset="65%" stop-color="#ea9d1c" stop-opacity="0.12"></stop>
+<stop offset="100%" stop-color="#d47e12" stop-opacity="0"></stop>
+</lineargradient>
+<lineargradient id="beadGrad" x1="0" x2="1" y1="0" y2="1">
+<stop offset="0%" stop-color="#fae29c"></stop>
+<stop offset="45%" stop-color="#dcb048"></stop>
+<stop offset="100%" stop-color="#8c6c22"></stop>
+</lineargradient>
+<filter height="140%" id="softGlow" width="140%" x="-20%" y="-20%">
+<fegaussianblur result="blur" stddeviation="3"></fegaussianblur>
+<fecomposite in="SourceGraphic" in2="blur" operator="over"></fecomposite>
+</filter>
+</defs>
+<!-- Realistic Focused Light Spotlight -->
+<g class="cone">
+<!-- Main focused cone -->
+<path d="M124 104 L180 104 L290 320 L14 320 Z" fill="url(#spotCone)"></path>
+<!-- Soft inner core glow for realistic intensity -->
+<path d="M136 104 L168 104 L235 300 L69 300 Z" fill="url(#spotCone)" opacity="0.6"></path>
+<!-- Bulb ambient corona -->
+<circle class="bulb-halo" cx="152" cy="108" fill="url(#bulbAura)" r="26"></circle>
+</g>
+<!-- Lamp Base & Brass Armature -->
+<ellipse cx="100" cy="228" fill="#040508" opacity="0.85" rx="46" ry="7"></ellipse>
+<ellipse cx="100" cy="222" fill="#181714" rx="44" ry="8" stroke="#c9a84c" stroke-width="1.3"></ellipse>
+<ellipse cx="100" cy="221" fill="#22201b" rx="36" ry="5.5" stroke="#7e6629" stroke-width="0.8"></ellipse>
+<!-- Armature segments -->
+<line stroke="#c9a84c" stroke-linecap="round" stroke-width="4.2" x1="100" x2="100" y1="220" y2="158"></line>
+<circle cx="100" cy="158" fill="#c9a84c" r="6" stroke="#6b551c" stroke-width="0.8"></circle>
+<line stroke="#c9a84c" stroke-linecap="round" stroke-width="3.8" x1="100" x2="150" y1="158" y2="96"></line>
+<circle cx="150" cy="96" fill="#c9a84c" r="5" stroke="#6b551c" stroke-width="0.8"></circle>
+<!-- Lamp Head & Bulb -->
+<g class="head">
+<path d="M112 102 C112 66 132 46 152 46 C172 46 192 66 192 102 Z" fill="#18181d" stroke="#c9a84c" stroke-width="1.3"></path>
+<path d="M122 98 C122 74 136 58 152 56 C146 66 143 82 143 98 Z" fill="#ffffff" opacity="0.06"></path>
+<rect class="rim-in" height="4.5" rx="2" width="80" x="112" y="100"></rect>
+<circle class="bulb" cx="152" cy="108" r="5.5"></circle>
+</g>
+<!-- Realistic Interactive Physics Pull String -->
+<g aria-label="Pull the bead to turn the lamp on" aria-pressed="false" class="pull-group" id="pullGroup" role="button" tabindex="0">
+<!-- Dynamically bent string path updated via physics in JS -->
+<path class="pull-string" d="M 176 102 Q 176.00 129.72 176.00 157.43" id="stringPath"></path>
+<!-- Pull bead -->
+<circle class="bead" cx="176.00" cy="157.43" id="beadCircle" r="5.5"></circle>
+<!-- Generous interactive hit area around the bead for mouse & touch -->
+<circle class="grab-target" cx="176.00" cy="157.43" id="grabTarget" r="22"></circle>
+</g>
+</svg>
+<div class="hint" id="hint">
+<div class="hint-line-1">اسحب الخيط</div>
+<div class="hint-line-2">واكتشف عالم <span class="hint-tab">TAB</span></div>
+</div>
+</div>
+<!-- Cinematic Sequential Content Container -->
+<main class="container" id="content" inert="">
+<!-- 1. Existing Tab Software logo -->
+<div class="avatar reveal-item reveal-logo" id="avatar">TS</div>
+<!-- 2. Tab Software heading -->
+<h1 class="name reveal-item reveal-title">Tab Software</h1>
+<!-- 3. Existing tagline -->
+<div class="tagline reveal-item reveal-tagline">TAB | Learn. Explore. Create.</div>
+<!-- 4. Existing description -->
+<p class="bio reveal-item reveal-bio">Programming · Technology · Creative Animation</p>
+<!-- 5. Neon glow social media buttons -->
+<nav aria-label="Social links" class="links reveal-item reveal-links">
+<!-- TikTok -->
+<a aria-label="TikTok" class="btn btn-tk" href="https://www.tiktok.com/@tabsoftware" rel="noopener noreferrer" target="_blank">
+<div class="icon tk">
+<svg viewbox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 0 0-.79-.05A6.34 6.34 0 0 0 3.15 15.3 6.34 6.34 0 0 0 9.49 21.6a6.34 6.34 0 0 0 6.34-6.34V9.07a8.17 8.17 0 0 0 4.78 1.52V7.14a4.85 4.85 0 0 1-1.02-.45z"></path></svg>
+</div>
+</a>
+<!-- Facebook -->
+<a aria-label="Facebook" class="btn btn-fb" href="https://www.facebook.com/profile.php?id=61596495839315" rel="noopener noreferrer" target="_blank">
+<div class="icon fb">
+<svg viewbox="0 0 24 24"><path d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.41c0-3.025 1.792-4.697 4.533-4.697 1.312 0 2.686.235 2.686.235v2.97h-1.513c-1.491 0-1.956.93-1.956 1.886v2.27h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073z"></path></svg>
+</div>
+</a>
+<!-- YouTube -->
+<a aria-label="YouTube" class="btn btn-yt" href="https://youtube.com/@tab-software" rel="noopener noreferrer" target="_blank">
+<div class="icon yt">
+<svg viewbox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"></path></svg>
+</div>
+</a>
+<!-- Instagram -->
+<a aria-label="Instagram" class="btn btn-ig" href="https://www.instagram.com/tab.software" rel="noopener noreferrer" target="_blank">
+<div class="icon ig">
+<svg viewbox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"></path></svg>
+</div>
+</a>
+</nav>
+<!-- 6. Existing footer -->
+<div class="footer reveal-item reveal-footer">tab.software</div>
+</main>
+</div>
+<script>
+(function(){
+  var body = document.body;
+  var pullGroup = document.getElementById('pullGroup');
+  var grabTarget = document.getElementById('grabTarget');
+  var stringPath = document.getElementById('stringPath');
+  var beadCircle = document.getElementById('beadCircle');
+  var content = document.getElementById('content');
+  var hint = document.getElementById('hint');
+
+  // SVG anchor origin where the string hangs from the lamp socket
+  var ANCHOR_X = 176;
+  var ANCHOR_Y = 102;
+  var REST_X = 176;
+  var REST_Y = 154;
+  var REST_LEN = REST_Y - ANCHOR_Y; // 52px
+
+  // Physics simulation variables
+  var currentX = REST_X;
+  var currentY = REST_Y;
+  var vx = 0;
+  var vy = 0;
+
+  var isDragging = false;
+  var hasSwitchedInDrag = false;
+  var pointerId = null;
+  var dragStartY = 0;
+  var maxPullDistance = 0;
+  var pullTriggerThreshold = 22; // Must pull down > 22px to trigger toggle
+
+  // Spring & damping constants
+  var SPRING_K = 0.085;
+  var DAMPING = 0.82;
+  var GRAVITY = 0.35;
+  var animFrameId = null;
+
+  function setLampState(on){
+    if(on){
+      body.classList.add('on');
+      pullGroup.setAttribute('aria-pressed', 'true');
+      pullGroup.setAttribute('aria-label', 'Pull the bead to turn the lamp off');
+      content.removeAttribute('inert');
+    } else {
+      body.classList.remove('on');
+      pullGroup.setAttribute('aria-pressed', 'false');
+      pullGroup.setAttribute('aria-label', 'Pull the bead to turn the lamp on');
+      content.setAttribute('inert', '');
+    }
+  }
+
+  function toggleLamp(){
+    var willBeOn = !body.classList.contains('on');
+    setLampState(willBeOn);
+  }
+
+  // Update SVG curve geometry representing the string bending and bead location
+  function updateString(x, y){
+    // Calculate a natural curved sag/catenary curve towards the bead
+    var midX = (ANCHOR_X + x) / 2;
+    var midY = (ANCHOR_Y + y) / 2;
+    
+    // Add subtle bend based on horizontal displacement
+    var dx = x - ANCHOR_X;
+    var ctrlX = midX + dx * 0.15;
+    var ctrlY = midY;
+
+    stringPath.setAttribute('d', 'M ' + ANCHOR_X + ' ' + ANCHOR_Y + ' Q ' + ctrlX.toFixed(2) + ' ' + ctrlY.toFixed(2) + ' ' + x.toFixed(2) + ' ' + y.toFixed(2));
+    beadCircle.setAttribute('cx', x.toFixed(2));
+    beadCircle.setAttribute('cy', y.toFixed(2));
+    grabTarget.setAttribute('cx', x.toFixed(2));
+    grabTarget.setAttribute('cy', y.toFixed(2));
+  }
+
+  // Natural physics loop using spring and damping
+  function stepPhysics(){
+    if(!isDragging){
+      // Spring force pulling back to resting position
+      var fx = (REST_X - currentX) * SPRING_K;
+      var fy = (REST_Y - currentY) * (SPRING_K * 1.2) + GRAVITY;
+
+      vx = (vx + fx) * DAMPING;
+      vy = (vy + fy) * DAMPING;
+
+      currentX += vx;
+      currentY += vy;
+
+      // When settled, snap and stop animation frame
+      if(Math.abs(currentX - REST_X) < 0.05 && Math.abs(currentY - REST_Y) < 0.05 && Math.abs(vx) < 0.05 && Math.abs(vy) < 0.05){
+        currentX = REST_X;
+        currentY = REST_Y;
+        vx = 0;
+        vy = 0;
+        updateString(REST_X, REST_Y);
+        animFrameId = null;
+        return;
+      }
+    }
+    
+    updateString(currentX, currentY);
+    animFrameId = requestAnimationFrame(stepPhysics);
+  }
+
+  function ensurePhysicsLoop(){
+    if(!animFrameId){
+      animFrameId = requestAnimationFrame(stepPhysics);
+    }
+  }
+
+  // Pointer event coordinate mapping relative to lamp SVG
+  function getSvgPoint(e){
+    var svg = grabTarget.ownerSVGElement;
+    var pt = svg.createSVGPoint();
+    pt.x = e.clientX;
+    pt.y = e.clientY;
+    var ctm = svg.getScreenCTM();
+    if(ctm){
+      var inverse = ctm.inverse();
+      return pt.matrixTransform(inverse);
+    }
+    return { x: REST_X, y: REST_Y };
+  }
+
+  // Pointer Interaction Handlers
+  function onPointerDown(e){
+    // Only respond to primary button
+    if(e.button !== undefined && e.button !== 0) return;
+    
+    isDragging = true;
+    hasSwitchedInDrag = false;
+    pointerId = e.pointerId;
+    pullGroup.classList.add('dragging');
+
+    try {
+      grabTarget.setPointerCapture(pointerId);
+    } catch(err){}
+
+    var pt = getSvgPoint(e);
+    dragStartY = pt.y;
+    maxPullDistance = 0;
+
+    e.preventDefault();
+    ensurePhysicsLoop();
+  }
+
+  function onPointerMove(e){
+    if(!isDragging || (pointerId !== null && e.pointerId !== pointerId)) return;
+    e.preventDefault();
+
+    var pt = getSvgPoint(e);
+    
+    // Calculate constrained pulling with realistic physical resistance
+    var rawDx = pt.x - ANCHOR_X;
+    var rawDy = pt.y - ANCHOR_Y;
+
+    // String can stretch downward, but with elastic resistance as it gets longer
+    var pullDown = Math.max(0, pt.y - REST_Y);
+    var pullUpResistance = Math.min(0, pt.y - REST_Y) * 0.2; // Don't let string push high above lamp
+    
+    // Elastic stretch resistance: log/power curve so it won't stretch infinitely
+    var elasticDown = pullDown > 0 ? (pullDown / (1 + pullDown * 0.015)) : pullUpResistance;
+    var targetY = REST_Y + elasticDown;
+    
+    // Horizontal bend following pointer with resistance
+    var targetX = REST_X + rawDx * 0.45;
+    // Bound horizontal stretch within reasonable lamp boundary
+    targetX = Math.max(140, Math.min(212, targetX));
+
+    var totalPull = targetY - REST_Y;
+    if(totalPull > maxPullDistance){
+      maxPullDistance = totalPull;
+    }
+
+    // Trigger toggle when user pulls past the threshold
+    if(totalPull >= pullTriggerThreshold && !hasSwitchedInDrag){
+      toggleLamp();
+      hasSwitchedInDrag = true;
+      // Slight tactile nudge velocity
+      vy = 2;
+    }
+
+    currentX = targetX;
+    currentY = targetY;
+  }
+
+  function onPointerUp(e){
+    if(!isDragging || (pointerId !== null && e.pointerId !== pointerId)) return;
+    isDragging = false;
+    pullGroup.classList.remove('dragging');
+
+    try {
+      if(pointerId !== null) grabTarget.releasePointerCapture(pointerId);
+    } catch(err){}
+    pointerId = null;
+
+    // Impart snap-back release velocity proportional to string displacement
+    var dx = currentX - REST_X;
+    var dy = currentY - REST_Y;
+    vx = -dx * 0.25;
+    vy = -dy * 0.35;
+
+    // Small subtle swing if released
+    ensurePhysicsLoop();
+  }
+
+  // Bind pointer events (supports mouse, pen, touchscreen with prevent-scroll)
+  grabTarget.addEventListener('pointerdown', onPointerDown);
+  window.addEventListener('pointermove', onPointerMove, { passive: false });
+  window.addEventListener('pointerup', onPointerUp);
+  window.addEventListener('pointercancel', onPointerUp);
+
+  // Keyboard accessibility
+  pullGroup.addEventListener('keydown', function(e){
+    if(e.key === 'Enter' || e.key === ' '){
+      e.preventDefault();
+      // Animate spring pull & snap
+      vy = 16;
+      currentY = REST_Y + 18;
+      toggleLamp();
+      ensurePhysicsLoop();
+    }
+  });
+
+  // Avatar image fallback
+  var img = document.getElementById('avatarImg');
+  var box = document.getElementById('avatar');
+  function fallback(){ box.textContent = 'TS'; }
+  if(!img.getAttribute('src')){ fallback(); }
+  else { img.addEventListener('error', fallback); }
+
+  // Initial render of resting string
+  updateString(REST_X, REST_Y);
+})();
+</script>
+</body></html>

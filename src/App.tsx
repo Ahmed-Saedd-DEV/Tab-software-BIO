@@ -358,7 +358,7 @@ export default function App() {
             <a
               aria-label="Instagram"
               className="btn btn-ig"
-              href="https://www.instagram.com/tab.software"
+              href="https://www.instagram.com/tab__software?lqvp=MXQ1YWN6MjRvczA2Zw=="
               rel="noopener noreferrer"
               target="_blank"
             >

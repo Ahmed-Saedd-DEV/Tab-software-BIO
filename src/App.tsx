@@ -11,7 +11,8 @@ const GRAVITY = 0.35;
 const PULL_TRIGGER_THRESHOLD = 22;
 
 export default function App() {
-  const [isOn, setIsOn] = useState(false);
+  const [lightIntensity, setLightIntensity] = useState(0);
+  const isOn = lightIntensity > 0;
   const [isDragging, setIsDragging] = useState(false);
 
   const pullGroupRef = useRef<SVGGElement>(null);
@@ -25,21 +26,17 @@ export default function App() {
     vx: 0,
     vy: 0,
     isDragging: false,
-    hasSwitchedInDrag: false,
     pointerId: null as number | null,
     animFrameId: null as number | null,
   });
 
   useEffect(() => {
-    if (isOn) {
-      document.body.classList.add('on');
-    } else {
-      document.body.classList.remove('on');
-    }
+    document.body.classList.toggle('on', isOn);
+    document.body.style.setProperty('--light-intensity', String(lightIntensity));
     return () => {
       document.body.classList.remove('on');
     };
-  }, [isOn]);
+  }, [isOn, lightIntensity]);
 
   useEffect(() => {
     const state = physicsRef.current;
@@ -117,7 +114,6 @@ export default function App() {
       if (e.button !== undefined && e.button !== 0) return;
 
       state.isDragging = true;
-      state.hasSwitchedInDrag = false;
       state.pointerId = e.pointerId;
       setIsDragging(true);
 
@@ -150,11 +146,11 @@ export default function App() {
 
       const totalPull = targetY - REST_Y;
 
-      if (totalPull >= PULL_TRIGGER_THRESHOLD && !state.hasSwitchedInDrag) {
-        setIsOn((prev) => !prev);
-        state.hasSwitchedInDrag = true;
-        state.vy = 2;
-      }
+      const intensity = totalPull < PULL_TRIGGER_THRESHOLD
+        ? 0
+        : 0.12 + 0.88 * Math.min(1, (totalPull - PULL_TRIGGER_THRESHOLD) / 38);
+      setLightIntensity(intensity);
+      if (intensity > 0) state.vy = 2;
 
       state.currentX = targetX;
       state.currentY = targetY;
@@ -189,7 +185,7 @@ export default function App() {
         e.preventDefault();
         state.vy = 16;
         state.currentY = REST_Y + 18;
-        setIsOn((prev) => !prev);
+        setLightIntensity((prev) => (prev > 0 ? 0 : 1));
         ensurePhysicsLoop();
       }
     }
@@ -279,7 +275,7 @@ export default function App() {
             </g>
 
             <g
-              aria-label={isOn ? 'Pull the bead to turn the lamp off' : 'Pull the bead to turn the lamp on'}
+              aria-label="Pull the bead farther to increase the blue light intensity"
               aria-pressed={isOn}
               className={`pull-group${isDragging ? ' dragging' : ''}`}
               id="pullGroup"

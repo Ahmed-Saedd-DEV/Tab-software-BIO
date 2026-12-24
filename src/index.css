@@ -48,11 +48,11 @@ body{
   pointer-events:none;
   background:radial-gradient(ellipse 65% 55% at 50% 16%, rgba(76,174,255,0.18), rgba(25,112,220,0.06) 42%, transparent 70%);
   opacity:0;
-  transition:opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+  transition:opacity 0.15s ease;
   z-index:0;
 }
 body.on .ambient-glow{
-  opacity:1;
+  opacity:var(--light-intensity, 1);
 }
 
 /* Stage wrapper - always centered on all screen sizes */
@@ -92,11 +92,11 @@ body.on .ambient-glow{
 /* Focused light cone with soft gradient and gradual fading */
 .cone{
   opacity:0;
-  transition:opacity 0.7s cubic-bezier(0.4, 0, 0.2, 1) 0.1s;
+  transition:opacity 0.15s ease;
   pointer-events:none;
 }
 body.on .cone{
-  opacity:1;
+  opacity:var(--light-intensity, 1);
 }
 
 /* Lamp head tilt on state change */
@@ -115,6 +115,7 @@ body.on .head{
 }
 body.on .bulb{
   fill:#e6f7ff;
+  opacity:var(--light-intensity, 1);
   filter:drop-shadow(0 0 8px #55baff) drop-shadow(0 0 18px #168bff);
 }
 .bulb-halo{
@@ -123,7 +124,7 @@ body.on .bulb{
   pointer-events:none;
 }
 body.on .bulb-halo{
-  opacity:1;
+  opacity:var(--light-intensity, 1);
 }
 .rim-in{
   fill:#231e11;

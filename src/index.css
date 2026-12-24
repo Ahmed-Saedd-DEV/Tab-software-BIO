@@ -48,7 +48,7 @@ body{
   pointer-events:none;
   background:radial-gradient(ellipse 65% 55% at 50% 16%, rgba(76,174,255,0.18), rgba(25,112,220,0.06) 42%, transparent 70%);
   opacity:0;
-  transition:opacity 0.15s ease;
+  transition:opacity 0.6s ease;
   z-index:0;
 }
 body.on .ambient-glow{
@@ -99,6 +99,18 @@ body.on .cone{
   opacity:var(--light-intensity, 1);
 }
 
+@keyframes lampWobble{
+  0%{transform:translateX(0) rotate(0deg)}
+  18%{transform:translateX(-3px) rotate(-1.2deg)}
+  38%{transform:translateX(3px) rotate(1deg)}
+  58%{transform:translateX(-2px) rotate(-0.65deg)}
+  78%{transform:translateX(1px) rotate(0.35deg)}
+  100%{transform:translateX(0) rotate(0deg)}
+}
+.stage.lamp-wobble .lamp svg{
+  animation:lampWobble 0.58s cubic-bezier(0.22,0.7,0.25,1);
+}
+
 /* Lamp head tilt on state change */
 .head{
   transform-origin:150px 100px;
@@ -111,7 +123,7 @@ body.on .head{
 /* Bulb and socket lighting */
 .bulb{
   fill:#5a4a24;
-  transition:fill 0.4s ease, filter 0.4s ease;
+  transition:fill 0.55s ease, filter 0.55s ease;
 }
 body.on .bulb{
   fill:#55baff;
@@ -120,7 +132,7 @@ body.on .bulb{
 }
 .bulb-halo{
   opacity:0;
-  transition:opacity 0.5s ease;
+  transition:opacity 0.6s ease;
   pointer-events:none;
 }
 body.on .bulb-halo{

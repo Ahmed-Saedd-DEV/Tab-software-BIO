@@ -226,15 +226,15 @@ export default function App() {
           <svg aria-label="Desk lamp" role="img" viewBox="0 0 200 240">
             <defs>
               <radialGradient cx="152" cy="108" gradientUnits="userSpaceOnUse" id="bulbAura" r="28">
-                <stop offset="0%" stopColor="#fff5cc" stopOpacity="0.9" />
-                <stop offset="35%" stopColor="#f5c358" stopOpacity="0.45" />
-                <stop offset="100%" stopColor="#ea9d1c" stopOpacity="0" />
+                <stop offset="0%" stopColor="#e7f7ff" stopOpacity="0.9" />
+                <stop offset="35%" stopColor="#55baff" stopOpacity="0.45" />
+                <stop offset="100%" stopColor="#168bff" stopOpacity="0" />
               </radialGradient>
               <linearGradient id="spotCone" x1="0" x2="0" y1="0" y2="1">
-                <stop offset="0%" stopColor="#ffe8a3" stopOpacity="0.55" />
-                <stop offset="25%" stopColor="#f5c358" stopOpacity="0.32" />
-                <stop offset="65%" stopColor="#ea9d1c" stopOpacity="0.12" />
-                <stop offset="100%" stopColor="#d47e12" stopOpacity="0" />
+                <stop offset="0%" stopColor="#dff4ff" stopOpacity="0.55" />
+                <stop offset="25%" stopColor="#55baff" stopOpacity="0.32" />
+                <stop offset="65%" stopColor="#168bff" stopOpacity="0.12" />
+                <stop offset="100%" stopColor="#1266c7" stopOpacity="0" />
               </linearGradient>
               <linearGradient id="beadGrad" x1="0" x2="1" y1="0" y2="1">
                 <stop offset="0%" stopColor="#fae29c" />

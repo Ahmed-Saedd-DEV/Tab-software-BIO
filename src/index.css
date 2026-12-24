@@ -82,6 +82,26 @@ body.on .ambient-glow{
   -webkit-user-select:none;
   touch-action:none;
 }
+
+/* Subtle blue floor reflection, kept beneath the lamp artwork */
+.floor-reflection{
+  position:absolute;
+  z-index:0;
+  left:50%;
+  bottom:-2px;
+  width:184px;
+  height:22px;
+  transform:translateX(-50%);
+  border-radius:50%;
+  background:radial-gradient(ellipse at center, rgba(67,166,255,0.42) 0%, rgba(31,121,230,0.18) 42%, rgba(20,92,180,0) 76%);
+  filter:blur(8px);
+  opacity:0;
+  pointer-events:none;
+  transition:opacity 0.65s ease;
+}
+body.on .floor-reflection{opacity:0.9}
+.lamp svg{position:relative;z-index:1}
+
 .lamp svg{
   width:220px;
   height:250px;
@@ -90,6 +110,28 @@ body.on .ambient-glow{
 }
 
 /* Focused light cone with soft gradient and gradual fading */
+
+/* Tiny drifting particles add depth without obscuring the light cone */
+.light-particles{opacity:0;transition:opacity 0.5s ease;pointer-events:none}
+body.on .light-particles{opacity:0.88}
+.light-particle{
+  fill:#b9e6ff;
+  filter:drop-shadow(0 0 3px #55baff);
+  transform-box:fill-box;
+  transform-origin:center;
+  animation:particleDrift 3.8s ease-in-out infinite alternate;
+}
+.particle-two{animation-duration:4.6s;animation-delay:-1.4s}
+.particle-three{animation-duration:3.4s;animation-delay:-2.1s}
+.particle-four{animation-duration:4.2s;animation-delay:-0.8s}
+.particle-five{animation-duration:3.7s;animation-delay:-2.7s}
+.particle-six{animation-duration:4.9s;animation-delay:-1.9s}
+@keyframes particleDrift{
+  0%{transform:translate(0,5px);opacity:0.3}
+  50%{opacity:1}
+  100%{transform:translate(3px,-9px);opacity:0.55}
+}
+
 .cone{
   opacity:0;
   transition:opacity 0.15s ease;
@@ -520,7 +562,7 @@ a.btn:active{
 }
 
 @media (prefers-reduced-motion:reduce){
-  .reveal-item, .cone, .head, .bulb, .ambient-glow, .hint{
+  .reveal-item, .cone, .head, .bulb, .ambient-glow, .hint, .light-particle, .floor-reflection{
     transition-duration:0.01s !important;
     transition-delay:0s !important;
     animation:none !important;

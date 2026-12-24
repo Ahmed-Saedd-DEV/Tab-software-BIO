@@ -111,11 +111,13 @@ export default function App() {
     }
 
     let pullTriggered = false;
+    let pointerStartY = REST_Y;
 
     function onPointerDown(e: PointerEvent) {
       if (e.button !== undefined && e.button !== 0) return;
 
       pullTriggered = false;
+      pointerStartY = getSvgPoint(e).y;
       state.isDragging = true;
       state.pointerId = e.pointerId;
       setIsDragging(true);
@@ -147,11 +149,11 @@ export default function App() {
       let targetX = REST_X + rawDx * 0.45;
       targetX = Math.max(140, Math.min(212, targetX));
 
-      const totalPull = targetY - REST_Y;
+      const downwardMovement = pt.y - pointerStartY;
 
-      // One completed pull gesture toggles the lamp once. Moving the string
-      // back up never changes the lamp state, and holding it cannot retrigger.
-      if (!pullTriggered && totalPull >= PULL_TRIGGER_THRESHOLD) {
+      // Trigger only after the pointer moves DOWN from where this pull began.
+      // Upward movement must never toggle the lamp, even if the bead starts low.
+      if (!pullTriggered && downwardMovement >= PULL_TRIGGER_THRESHOLD) {
         pullTriggered = true;
         setLightIntensity((prev) => (prev > 0 ? 0 : 1));
         state.vy = 2;

@@ -110,9 +110,12 @@ export default function App() {
       return {x: REST_X, y: REST_Y};
     }
 
+    let pullTriggered = false;
+
     function onPointerDown(e: PointerEvent) {
       if (e.button !== undefined && e.button !== 0) return;
 
+      pullTriggered = false;
       state.isDragging = true;
       state.pointerId = e.pointerId;
       setIsDragging(true);
@@ -146,11 +149,13 @@ export default function App() {
 
       const totalPull = targetY - REST_Y;
 
-      const intensity = totalPull < PULL_TRIGGER_THRESHOLD
-        ? 0
-        : 0.12 + 0.88 * Math.min(1, (totalPull - PULL_TRIGGER_THRESHOLD) / 38);
-      setLightIntensity(intensity);
-      if (intensity > 0) state.vy = 2;
+      // One completed pull gesture toggles the lamp once. Moving the string
+      // back up never changes the lamp state, and holding it cannot retrigger.
+      if (!pullTriggered && totalPull >= PULL_TRIGGER_THRESHOLD) {
+        pullTriggered = true;
+        setLightIntensity((prev) => (prev > 0 ? 0 : 1));
+        state.vy = 2;
+      }
 
       state.currentX = targetX;
       state.currentY = targetY;
@@ -275,7 +280,7 @@ export default function App() {
             </g>
 
             <g
-              aria-label="Pull the bead farther to increase the blue light intensity"
+              aria-label="Pull the bead once to toggle the blue light"
               aria-pressed={isOn}
               className={`pull-group${isDragging ? ' dragging' : ''}`}
               id="pullGroup"

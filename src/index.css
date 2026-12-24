@@ -46,7 +46,7 @@ body{
   position:fixed;
   inset:0;
   pointer-events:none;
-  background:radial-gradient(ellipse 65% 55% at 50% 16%, rgba(245,195,88,0.18), rgba(220,135,35,0.06) 42%, transparent 70%);
+  background:radial-gradient(ellipse 65% 55% at 50% 16%, rgba(76,174,255,0.18), rgba(25,112,220,0.06) 42%, transparent 70%);
   opacity:0;
   transition:opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1);
   z-index:0;
@@ -114,8 +114,8 @@ body.on .head{
   transition:fill 0.4s ease, filter 0.4s ease;
 }
 body.on .bulb{
-  fill:#fff0ba;
-  filter:drop-shadow(0 0 8px #f5c358) drop-shadow(0 0 18px #ea9d1c);
+  fill:#e6f7ff;
+  filter:drop-shadow(0 0 8px #55baff) drop-shadow(0 0 18px #168bff);
 }
 .bulb-halo{
   opacity:0;
@@ -130,7 +130,7 @@ body.on .bulb-halo{
   transition:fill 0.5s ease;
 }
 body.on .rim-in{
-  fill:#f8de95;
+  fill:#b9e7ff;
 }
 
 /* Interactive pull string group */

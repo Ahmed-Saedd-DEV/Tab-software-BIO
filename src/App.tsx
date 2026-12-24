@@ -14,6 +14,8 @@ export default function App() {
   const [lightIntensity, setLightIntensity] = useState(0);
   const isOn = lightIntensity > 0;
   const [isDragging, setIsDragging] = useState(false);
+  const [isWobbling, setIsWobbling] = useState(false);
+  const wobbleTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const pullGroupRef = useRef<SVGGElement>(null);
   const grabTargetRef = useRef<SVGCircleElement>(null);
@@ -29,6 +31,38 @@ export default function App() {
     pointerId: null as number | null,
     animFrameId: null as number | null,
   });
+
+  function playClickSound() {
+    try {
+      const AudioContextClass = window.AudioContext;
+      if (!AudioContextClass) return;
+      const audio = new AudioContextClass();
+      const oscillator = audio.createOscillator();
+      const gain = audio.createGain();
+      oscillator.type = 'triangle';
+      oscillator.frequency.setValueAtTime(880, audio.currentTime);
+      oscillator.frequency.exponentialRampToValueAtTime(520, audio.currentTime + 0.045);
+      gain.gain.setValueAtTime(0.0001, audio.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.12, audio.currentTime + 0.006);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + 0.07);
+      oscillator.connect(gain);
+      gain.connect(audio.destination);
+      oscillator.start();
+      oscillator.stop(audio.currentTime + 0.075);
+      oscillator.onended = () => void audio.close();
+    } catch {
+      // Audio is optional; the lamp interaction still works if sound is unavailable.
+    }
+  }
+
+  function toggleLamp() {
+    setLightIntensity((prev) => (prev > 0 ? 0 : 1));
+    playClickSound();
+    setIsWobbling(false);
+    if (wobbleTimeoutRef.current) clearTimeout(wobbleTimeoutRef.current);
+    requestAnimationFrame(() => setIsWobbling(true));
+    wobbleTimeoutRef.current = setTimeout(() => setIsWobbling(false), 620);
+  }
 
   useEffect(() => {
     document.body.classList.toggle('on', isOn);
@@ -155,7 +189,7 @@ export default function App() {
       // Upward movement must never toggle the lamp, even if the bead starts low.
       if (!pullTriggered && downwardMovement >= PULL_TRIGGER_THRESHOLD) {
         pullTriggered = true;
-        setLightIntensity((prev) => (prev > 0 ? 0 : 1));
+        toggleLamp();
         state.vy = 2;
       }
 
@@ -192,7 +226,7 @@ export default function App() {
         e.preventDefault();
         state.vy = 16;
         state.currentY = REST_Y + 18;
-        setLightIntensity((prev) => (prev > 0 ? 0 : 1));
+        toggleLamp();
         ensurePhysicsLoop();
       }
     }
@@ -224,7 +258,7 @@ export default function App() {
   return (
     <>
       <div className="ambient-glow" />
-      <div className="stage">
+      <div className={`stage${isWobbling ? ' lamp-wobble' : ''}`}>
         <div className="lamp">
           <svg aria-label="Desk lamp" role="img" viewBox="0 0 200 240">
             <defs>

@@ -260,6 +260,7 @@ export default function App() {
       <div className="ambient-glow" />
       <div className={`stage${isWobbling ? ' lamp-wobble' : ''}`}>
         <div className="lamp">
+          <div aria-hidden="true" className="floor-reflection" />
           <svg aria-label="Desk lamp" role="img" viewBox="0 0 200 240">
             <defs>
               <radialGradient cx="152" cy="108" gradientUnits="userSpaceOnUse" id="bulbAura" r="28">
@@ -287,6 +288,14 @@ export default function App() {
             <g className="cone">
               <path d="M124 104 L180 104 L290 320 L14 320 Z" fill="url(#spotCone)" />
               <path d="M136 104 L168 104 L235 300 L69 300 Z" fill="url(#spotCone)" opacity="0.6" />
+              <g className="light-particles" aria-hidden="true">
+                <circle className="light-particle particle-one" cx="112" cy="145" r="1.8" />
+                <circle className="light-particle particle-two" cx="151" cy="166" r="1.5" />
+                <circle className="light-particle particle-three" cx="88" cy="188" r="1.4" />
+                <circle className="light-particle particle-four" cx="128" cy="211" r="1.7" />
+                <circle className="light-particle particle-five" cx="166" cy="226" r="1.3" />
+                <circle className="light-particle particle-six" cx="103" cy="250" r="1.5" />
+              </g>
               <circle className="bulb-halo" cx="152" cy="108" fill="url(#bulbAura)" r="26" />
             </g>
 
